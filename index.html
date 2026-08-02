@@ -10,6 +10,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
 <style>
 :root{
@@ -357,6 +358,25 @@ const USD_RATE = 120; // 1 USD ≈ ৳120
 function money(n){ return '৳' + (Number(n)||0).toFixed(2); }
 function moneyUSD(n){ return '$' + ((Number(n)||0)/USD_RATE).toFixed(2); }
 
+/* ===================== Email notification (new pending submission) =====================
+   Uses EmailJS to send a Gmail notification the moment a NEW submission
+   (status === 'pending') is added to the database. This runs entirely in
+   the browser, so the admin panel needs to be open in a tab to fire —
+   it does not need the admin to be actively looking at the Submissions tab. */
+emailjs.init("TSZ0X7c5ER3U8rHhm");
+const EMAILJS_SERVICE_ID = "service_o5seo4n";
+const EMAILJS_TEMPLATE_ID = "template_6j6bw91";
+let submissionListenerReady = false; // guards against emailing for old/pre-existing submissions on first load
+
+function notifyAdminNewSubmission(s){
+  emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+    user_name: s.userName || 'Unknown',
+    task_title: s.taskTitle || '',
+    reward: money(s.reward),
+    time: new Date().toLocaleString()
+  }).catch(err => console.error('Email notify failed:', err));
+}
+
 /* ===================== Admin auth ===================== */
 function adminLogin(){
   const email = document.getElementById('admin-email').value.trim();
@@ -471,6 +491,19 @@ function initAdminData(){
   db.ref('submissions').on('value', snap => {
     submissionsData = snap.val() || {};
     renderSubmissions(submissionsData);
+  });
+
+  // Email notification: fires once per NEW submission node added to
+  // /submissions. Guarded by submissionListenerReady so the initial bulk
+  // load of existing submissions on page open doesn't spam emails.
+  db.ref('submissions').on('child_added', snap => {
+    if(!submissionListenerReady) return;
+    const s = snap.val();
+    if(!s || s.status !== 'pending') return;
+    notifyAdminNewSubmission(s);
+  });
+  db.ref('submissions').once('value', () => {
+    submissionListenerReady = true;
   });
 
   db.ref('withdrawals').on('value', snap => {
