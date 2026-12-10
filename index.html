@@ -23,57 +23,37 @@ body{font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); mi
 h1,h2,h3,.brand{font-family:'Space Grotesk',sans-serif;}
 button{cursor:pointer; font-family:inherit;}
 input,select,textarea{font-family:inherit;}
-
 .aurora{position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none;}
 .blob{position:absolute; border-radius:50%; filter:blur(100px); opacity:.4;}
 .blob.b1{width:460px; height:460px; background:var(--violet); top:-160px; left:-120px;}
 .blob.b2{width:380px; height:380px; background:var(--coral); bottom:-160px; right:-100px;}
-
 .wrap{position:relative; z-index:1; max-width:1100px; margin:0 auto; padding:28px 20px 60px;}
-
-/* login */
 #login-screen{min-height:90vh; display:flex; align-items:center; justify-content:center;}
-.login-card{
-  width:100%; max-width:380px; background:var(--card); border:1px solid var(--card-border);
-  border-radius:20px; padding:28px; backdrop-filter:blur(20px);
-}
+.login-card{width:100%; max-width:380px; background:var(--card); border:1px solid var(--card-border); border-radius:20px; padding:28px; backdrop-filter:blur(20px);}
 .field{margin-bottom:14px;}
 .field label{display:block; font-size:12px; color:var(--text-dim); margin-bottom:6px; text-transform:uppercase; letter-spacing:.05em;}
-.field input, .field select, .field textarea{
-  width:100%; padding:12px 14px; border-radius:10px; border:1px solid var(--card-border);
-  background:rgba(255,255,255,0.03); color:var(--text); font-size:14px; outline:none;
-}
+.field input, .field select, .field textarea{width:100%; padding:12px 14px; border-radius:10px; border:1px solid var(--card-border); background:rgba(255,255,255,0.03); color:var(--text); font-size:14px; outline:none;}
+.field select option{background:#0f1524; color:#eef1f7;}
 .field input:focus, .field select:focus, .field textarea:focus{border-color:var(--coral);}
 .field input:disabled{opacity:.6; cursor:not-allowed;}
-.btn{
-  padding:12px 18px; border:none; border-radius:12px; font-weight:600; font-size:14px;
-  color:#0a0e1a; background:linear-gradient(135deg, var(--gold), var(--coral));
-}
+.btn{padding:12px 18px; border:none; border-radius:12px; font-weight:600; font-size:14px; color:#0a0e1a; background:linear-gradient(135deg, var(--gold), var(--coral));}
 .btn.secondary{background:transparent; color:var(--text); border:1px solid var(--card-border);}
 .btn.danger{background:var(--danger); color:#fff;}
 .btn.ok{background:var(--teal); color:#06251d;}
 .btn.full{width:100%;}
 .err-msg{color:var(--danger); font-size:13px; margin-top:10px;}
 .hidden{display:none !important;}
-
-/* header + tabs */
 .topbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;}
 .brand{font-size:22px; font-weight:700;}
 .brand span{color:var(--coral);}
 .tabbar{display:flex; gap:8px; margin-bottom:22px; flex-wrap:wrap;}
-.tabbar button{
-  padding:10px 18px; border-radius:12px; border:1px solid var(--card-border);
-  background:var(--card); color:var(--text-dim); font-size:13.5px; font-weight:600;
-}
+.tabbar button{padding:10px 18px; border-radius:12px; border:1px solid var(--card-border); background:var(--card); color:var(--text-dim); font-size:13.5px; font-weight:600;}
 .tabbar button.active{background:linear-gradient(135deg, var(--gold), var(--coral)); color:#0a0e1a; border:none;}
-
 .tabpage{display:none;}
 .tabpage.active{display:block;}
-
 .card{background:var(--card); border:1px solid var(--card-border); border-radius:16px; padding:20px; margin-bottom:16px;}
 .grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
 @media(max-width:600px){.grid2{grid-template-columns:1fr;}}
-
 table{width:100%; border-collapse:collapse; font-size:13.5px;}
 th{text-align:left; padding:10px 8px; color:var(--text-dim); font-weight:600; font-size:11.5px; text-transform:uppercase; border-bottom:1px solid var(--card-border);}
 td{padding:12px 8px; border-bottom:1px solid var(--card-border); vertical-align:top;}
@@ -182,12 +162,22 @@ https://example.com/image2.jpg"></textarea>
 
       <div class="card">
         <h3 style="margin-bottom:6px;">Create a repeat task 🔁</h3>
-        <p style="color:var(--text-dim); font-size:12.5px; margin-bottom:14px;">Always pinned at the top for every user. Users can complete it as many times as they like. Tapping it generates a random name and password (for their own reference, ending in "#" + today's date) — the user then enters their UID and an optional description as proof, and taps "Work Done" to submit. No cookies or session/account data are collected.</p>
+        <p style="color:var(--text-dim); font-size:12.5px; margin-bottom:14px;">Always pinned at the top for every user; unlimited completions. Choose below whether the user sees a Name or a Username, and whether each value is auto-generated (password auto = random + "#" + today's date) or a fixed value you type. The user then enters their UID and an optional description as proof and taps "Work Done". No cookies or session/account data are collected.</p>
         <div class="grid2">
           <div class="field"><label>Title</label><input type="text" id="rt-title" placeholder="e.g. Daily login task"></div>
           <div class="field"><label>Reward (USD $)</label><input type="number" step="0.01" id="rt-reward" placeholder="0.10"></div>
         </div>
-        <div class="field"><label>Description</label><textarea id="rt-desc" rows="2" placeholder="Explain what the user needs to do with the generated name/password"></textarea></div>
+        <div class="field"><label>Description</label><textarea id="rt-desc" rows="2" placeholder="Explain what the user needs to do with the name/password"></textarea></div>
+        <div class="grid2">
+          <div class="field"><label>First credential shown as</label>
+            <select id="rt-name-label"><option value="name">Name</option><option value="username">Username</option></select></div>
+          <div class="field"><label>Name / Username source</label>
+            <select id="rt-name-mode" onchange="toggleRtManual()"><option value="auto">Auto-generate (random)</option><option value="manual">Manual (I write it)</option></select></div>
+        </div>
+        <div class="field hidden" id="rt-name-manual-wrap"><label>Manual name / username (same for every user)</label><input type="text" id="rt-name-value" placeholder="e.g. novauser01"></div>
+        <div class="field"><label>Password source</label>
+          <select id="rt-pass-mode" onchange="toggleRtManual()"><option value="auto">Auto-generate (random + # + date)</option><option value="manual">Manual (I write it)</option></select></div>
+        <div class="field hidden" id="rt-pass-manual-wrap"><label>Manual password (same for every user)</label><input type="text" id="rt-pass-value" placeholder="e.g. Nova@12345"></div>
         <div class="field"><label>Task link (optional — the site/app the user uses the name/password on)</label><input type="text" id="rt-link" placeholder="https://..."></div>
         <button class="btn" onclick="createRepeatTask()">Publish repeat task</button>
       </div>
@@ -336,21 +326,20 @@ https://example.com/image2.jpg"></textarea>
 <script>
 /* ===================== Firebase config ===================== */
 const firebaseConfig = {
-  apiKey: "AIzaSyB5plapILmKgaBMJV60i3EuTEtQiS1WUU0",
-  authDomain: "bdcash-cf806.firebaseapp.com",
-  databaseURL: "https://bdcash-cf806-default-rtdb.firebaseio.com",
-  projectId: "bdcash-cf806",
-  storageBucket: "bdcash-cf806.appspot.com",
-  messagingSenderId: "393200389810",
-  appId: "1:393200389810:android:efffb86d11b92f5b5243ab"
+  apiKey: "AIzaSyALIqanecO6LtnbRkpGRqw_lwOebc6JZUE",
+  authDomain: "novatask-482a9.firebaseapp.com",
+  databaseURL: "https://novatask-482a9-default-rtdb.firebaseio.com",
+  projectId: "novatask-482a9",
+  storageBucket: "novatask-482a9.firebasestorage.app",
+  messagingSenderId: "581636608087",
+  appId: "1:581636608087:web:53a2c126b78555f2e29312"
 };
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.database();
 
 /* Default admin sign-in. On first login this account is created
-   automatically and saved as the authorized admin in the database —
-   after that, sign in with whatever email/password you've set. */
+   automatically and saved as the authorized admin in the database. */
 const DEFAULT_ADMIN_EMAIL = "admin@gmail.com";
 const DEFAULT_ADMIN_PASSWORD = "@admin123";
 const USD_RATE = 120; // 1 USD ≈ ৳120
@@ -358,15 +347,11 @@ const USD_RATE = 120; // 1 USD ≈ ৳120
 function money(n){ return '৳' + (Number(n)||0).toFixed(2); }
 function moneyUSD(n){ return '$' + ((Number(n)||0)/USD_RATE).toFixed(2); }
 
-/* ===================== Email notification (new pending submission) =====================
-   Uses EmailJS to send a Gmail notification the moment a NEW submission
-   (status === 'pending') is added to the database. This runs entirely in
-   the browser, so the admin panel needs to be open in a tab to fire —
-   it does not need the admin to be actively looking at the Submissions tab. */
+/* ===================== Email notification (new pending submission) ===================== */
 emailjs.init("TSZ0X7c5ER3U8rHhm");
 const EMAILJS_SERVICE_ID = "service_o5seo4n";
 const EMAILJS_TEMPLATE_ID = "template_6j6bw91";
-let submissionListenerReady = false; // guards against emailing for old/pre-existing submissions on first load
+let submissionListenerReady = false;
 
 function notifyAdminNewSubmission(s){
   emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
@@ -383,13 +368,9 @@ function adminLogin(){
   const password = document.getElementById('admin-password').value;
   const errEl = document.getElementById('admin-login-err');
   errEl.textContent = '';
-
   auth.signInWithEmailAndPassword(email, password).catch(err => {
     if(err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential' || err.code === 'auth/invalid-login-credentials'){
-      // First time ever — create this admin account automatically.
-      auth.createUserWithEmailAndPassword(email, password).catch(err2 => {
-        errEl.textContent = err2.message;
-      });
+      auth.createUserWithEmailAndPassword(email, password).catch(err2 => { errEl.textContent = err2.message; });
     } else {
       errEl.textContent = err.message;
     }
@@ -402,12 +383,9 @@ auth.onAuthStateChanged(user => {
     document.getElementById('admin-app').classList.add('hidden');
     return;
   }
-
   db.ref('adminMeta/email').get().then(snap => {
     const authorizedEmail = snap.exists() ? snap.val() : null;
-
     if(!authorizedEmail){
-      // No admin claimed yet — this is the first-ever sign-in, claim it.
       db.ref('adminMeta/email').set(user.email).then(() => grantAdminAccess(user));
     } else if(user.email === authorizedEmail){
       grantAdminAccess(user);
@@ -430,18 +408,15 @@ function updateAdminCredentials(){
   const newPassword = document.getElementById('new-admin-password').value;
   const msgEl = document.getElementById('admin-cred-msg');
   msgEl.style.display = 'none';
-
   if(!newEmail && !newPassword){
     msgEl.style.color = 'var(--danger)';
     msgEl.textContent = 'Enter a new email and/or password to update.';
     msgEl.style.display = 'block';
     return;
   }
-
   const tasks = [];
   if(newEmail) tasks.push(auth.currentUser.updateEmail(newEmail).then(() => db.ref('adminMeta/email').set(newEmail)));
   if(newPassword) tasks.push(auth.currentUser.updatePassword(newPassword));
-
   Promise.all(tasks).then(() => {
     msgEl.style.color = 'var(--teal)';
     msgEl.textContent = 'Admin credentials updated.';
@@ -478,37 +453,19 @@ function initAdminData(){
     Object.values(allUsers).forEach(u => paidOut += (u.totalWithdrawn||0));
     document.getElementById('s-paidout').textContent = money(paidOut);
   });
+  db.ref('tasks').on('value', snap => { allTasksData = snap.val() || {}; renderTasksAdmin(); });
+  db.ref('repeatTasks').on('value', snap => { repeatTasksData = snap.val() || {}; renderRepeatTasksAdmin(); });
+  db.ref('submissions').on('value', snap => { submissionsData = snap.val() || {}; renderSubmissions(submissionsData); });
 
-  db.ref('tasks').on('value', snap => {
-    allTasksData = snap.val() || {};
-    renderTasksAdmin();
-  });
-  db.ref('repeatTasks').on('value', snap => {
-    repeatTasksData = snap.val() || {};
-    renderRepeatTasksAdmin();
-  });
-
-  db.ref('submissions').on('value', snap => {
-    submissionsData = snap.val() || {};
-    renderSubmissions(submissionsData);
-  });
-
-  // Email notification: fires once per NEW submission node added to
-  // /submissions. Guarded by submissionListenerReady so the initial bulk
-  // load of existing submissions on page open doesn't spam emails.
   db.ref('submissions').on('child_added', snap => {
     if(!submissionListenerReady) return;
     const s = snap.val();
     if(!s || s.status !== 'pending') return;
     notifyAdminNewSubmission(s);
   });
-  db.ref('submissions').once('value', () => {
-    submissionListenerReady = true;
-  });
+  db.ref('submissions').once('value', () => { submissionListenerReady = true; });
 
-  db.ref('withdrawals').on('value', snap => {
-    renderWithdrawals(snap.val() || {});
-  });
+  db.ref('withdrawals').on('value', snap => { renderWithdrawals(snap.val() || {}); });
 
   db.ref('settings/support').on('value', snap => {
     const s = snap.val() || {};
@@ -525,119 +482,74 @@ function initAdminData(){
         nagad: { name: 'Nagad', symbol: '৳', rate: 1, min: 120, max: 5000, feePercent: 0, feeFixed: 0, enabled: true }
       });
     } else {
-      // Migration: older method entries created before rate/min/max/symbol
-      // existed are missing those fields. Patch them in automatically so
-      // amount limits and currency display actually work.
       const defaults = {
         usdt:  { symbol: '$', rate: USD_RATE, min: 5,   max: 500 },
         bkash: { symbol: '৳', rate: 1,        min: 120, max: 5000 },
         nagad: { symbol: '৳', rate: 1,        min: 120, max: 5000 }
       };
-      const methods = snap.val();
-      Object.entries(methods).forEach(([key, m]) => {
-        const needsFix = m.min == null || m.max == null || !m.rate;
-        if(needsFix){
-          const fallback = defaults[key] || { symbol: m.symbol || '', rate: m.rate || 1, min: m.min != null ? m.min : 1, max: m.max != null ? m.max : 100000 };
+      Object.entries(snap.val()).forEach(([key, m]) => {
+        if(m.min == null || m.max == null || !m.rate){
+          const fb = defaults[key] || { symbol: m.symbol || '', rate: m.rate || 1, min: m.min != null ? m.min : 1, max: m.max != null ? m.max : 100000 };
           db.ref('settings/withdrawMethods/' + key).update({
-            symbol: m.symbol != null ? m.symbol : fallback.symbol,
-            rate: m.rate || fallback.rate,
-            min: m.min != null ? m.min : fallback.min,
-            max: m.max != null ? m.max : fallback.max
+            symbol: m.symbol != null ? m.symbol : fb.symbol,
+            rate: m.rate || fb.rate,
+            min: m.min != null ? m.min : fb.min,
+            max: m.max != null ? m.max : fb.max
           });
         }
       });
     }
   });
-
-  db.ref('settings/withdrawMethods').on('value', snap => {
-    renderMethodsList(snap.val() || {});
-  });
+  db.ref('settings/withdrawMethods').on('value', snap => { renderMethodsList(snap.val() || {}); });
 
   db.ref('settings/currencies').get().then(snap => {
     if(!snap.exists()){
-      // First time — seed a starter set of currencies. Admin can add/edit/block any of these anytime.
-      const seed = {
-        BDT: { name: 'Bangladeshi Taka', symbol: '৳', rate: 120, enabled: true },
-        INR: { name: 'Indian Rupee', symbol: '₹', rate: 83.5, enabled: true },
-        PKR: { name: 'Pakistani Rupee', symbol: '₨', rate: 278, enabled: true },
-        NPR: { name: 'Nepalese Rupee', symbol: 'रू', rate: 133, enabled: true },
-        LKR: { name: 'Sri Lankan Rupee', symbol: 'Rs', rate: 305, enabled: true },
-        SAR: { name: 'Saudi Riyal', symbol: 'ر.س', rate: 3.75, enabled: true },
-        AED: { name: 'UAE Dirham', symbol: 'د.إ', rate: 3.67, enabled: true },
-        QAR: { name: 'Qatari Riyal', symbol: 'ر.ق', rate: 3.64, enabled: true },
-        KWD: { name: 'Kuwaiti Dinar', symbol: 'د.ك', rate: 0.31, enabled: true },
-        OMR: { name: 'Omani Rial', symbol: 'ر.ع', rate: 0.38, enabled: true },
-        BHD: { name: 'Bahraini Dinar', symbol: '.د.ب', rate: 0.38, enabled: true },
-        MYR: { name: 'Malaysian Ringgit', symbol: 'RM', rate: 4.7, enabled: true },
-        SGD: { name: 'Singapore Dollar', symbol: 'S$', rate: 1.34, enabled: true },
-        IDR: { name: 'Indonesian Rupiah', symbol: 'Rp', rate: 16200, enabled: true },
-        PHP: { name: 'Philippine Peso', symbol: '₱', rate: 58.5, enabled: true },
-        THB: { name: 'Thai Baht', symbol: '฿', rate: 34.5, enabled: true },
-        VND: { name: 'Vietnamese Dong', symbol: '₫', rate: 25400, enabled: true },
-        CNY: { name: 'Chinese Yuan', symbol: '¥', rate: 7.25, enabled: true },
-        JPY: { name: 'Japanese Yen', symbol: '¥', rate: 150, enabled: true },
-        KRW: { name: 'South Korean Won', symbol: '₩', rate: 1370, enabled: true },
-        GBP: { name: 'British Pound', symbol: '£', rate: 0.79, enabled: true },
-        EUR: { name: 'Euro', symbol: '€', rate: 0.92, enabled: true },
-        AUD: { name: 'Australian Dollar', symbol: 'A$', rate: 1.53, enabled: true },
-        CAD: { name: 'Canadian Dollar', symbol: 'C$', rate: 1.37, enabled: true },
-        TRY: { name: 'Turkish Lira', symbol: '₺', rate: 34, enabled: true },
-        EGP: { name: 'Egyptian Pound', symbol: 'E£', rate: 49, enabled: true },
-        NGN: { name: 'Nigerian Naira', symbol: '₦', rate: 1550, enabled: true },
-        KES: { name: 'Kenyan Shilling', symbol: 'KSh', rate: 129, enabled: true },
-        ZAR: { name: 'South African Rand', symbol: 'R', rate: 18.3, enabled: true },
-        BRL: { name: 'Brazilian Real', symbol: 'R$', rate: 5.1, enabled: true },
-        MXN: { name: 'Mexican Peso', symbol: 'Mex$', rate: 17, enabled: true },
-        RUB: { name: 'Russian Ruble', symbol: '₽', rate: 92, enabled: true }
-      };
-      db.ref('settings/currencies').set(seed);
+      db.ref('settings/currencies').set({
+        BDT:{name:'Bangladeshi Taka',symbol:'৳',rate:120,enabled:true}, INR:{name:'Indian Rupee',symbol:'₹',rate:83.5,enabled:true},
+        PKR:{name:'Pakistani Rupee',symbol:'₨',rate:278,enabled:true}, NPR:{name:'Nepalese Rupee',symbol:'रू',rate:133,enabled:true},
+        LKR:{name:'Sri Lankan Rupee',symbol:'Rs',rate:305,enabled:true}, SAR:{name:'Saudi Riyal',symbol:'ر.س',rate:3.75,enabled:true},
+        AED:{name:'UAE Dirham',symbol:'د.إ',rate:3.67,enabled:true}, QAR:{name:'Qatari Riyal',symbol:'ر.ق',rate:3.64,enabled:true},
+        KWD:{name:'Kuwaiti Dinar',symbol:'د.ك',rate:0.31,enabled:true}, OMR:{name:'Omani Rial',symbol:'ر.ع',rate:0.38,enabled:true},
+        BHD:{name:'Bahraini Dinar',symbol:'.د.ب',rate:0.38,enabled:true}, MYR:{name:'Malaysian Ringgit',symbol:'RM',rate:4.7,enabled:true},
+        SGD:{name:'Singapore Dollar',symbol:'S$',rate:1.34,enabled:true}, IDR:{name:'Indonesian Rupiah',symbol:'Rp',rate:16200,enabled:true},
+        PHP:{name:'Philippine Peso',symbol:'₱',rate:58.5,enabled:true}, THB:{name:'Thai Baht',symbol:'฿',rate:34.5,enabled:true},
+        VND:{name:'Vietnamese Dong',symbol:'₫',rate:25400,enabled:true}, CNY:{name:'Chinese Yuan',symbol:'¥',rate:7.25,enabled:true},
+        JPY:{name:'Japanese Yen',symbol:'¥',rate:150,enabled:true}, KRW:{name:'South Korean Won',symbol:'₩',rate:1370,enabled:true},
+        GBP:{name:'British Pound',symbol:'£',rate:0.79,enabled:true}, EUR:{name:'Euro',symbol:'€',rate:0.92,enabled:true},
+        AUD:{name:'Australian Dollar',symbol:'A$',rate:1.53,enabled:true}, CAD:{name:'Canadian Dollar',symbol:'C$',rate:1.37,enabled:true},
+        TRY:{name:'Turkish Lira',symbol:'₺',rate:34,enabled:true}, EGP:{name:'Egyptian Pound',symbol:'E£',rate:49,enabled:true},
+        NGN:{name:'Nigerian Naira',symbol:'₦',rate:1550,enabled:true}, KES:{name:'Kenyan Shilling',symbol:'KSh',rate:129,enabled:true},
+        ZAR:{name:'South African Rand',symbol:'R',rate:18.3,enabled:true}, BRL:{name:'Brazilian Real',symbol:'R$',rate:5.1,enabled:true},
+        MXN:{name:'Mexican Peso',symbol:'Mex$',rate:17,enabled:true}, RUB:{name:'Russian Ruble',symbol:'₽',rate:92,enabled:true}
+      });
     }
   });
-
-  db.ref('settings/currencies').on('value', snap => {
-    renderCurrencyList(snap.val() || {});
-  });
+  db.ref('settings/currencies').on('value', snap => { renderCurrencyList(snap.val() || {}); });
 }
 
-/* ===================== Tasks (create / list / toggle) ===================== */
+/* ===================== Tasks ===================== */
 function createTask(){
   const title = document.getElementById('nt-title').value.trim();
   const rewardUSD = parseFloat(document.getElementById('nt-reward').value);
-  const reward = rewardUSD * USD_RATE; // stored internally in BDT, same as balances/referrals
+  const reward = rewardUSD * USD_RATE;
   const desc = document.getElementById('nt-desc').value.trim();
   const link = document.getElementById('nt-link').value.trim();
   const platform = document.getElementById('nt-platform').value;
   const images = document.getElementById('nt-images').value.split('\n').map(s => s.trim()).filter(Boolean);
   const proofType = document.getElementById('nt-prooftype').value;
   if(!title || !rewardUSD){ alert('Please enter a title and reward.'); return; }
-
-  db.ref('tasks').push({
-    title, reward, description: desc, link, platform, images, proofType, status: 'active', createdAt: Date.now()
-  }).then(() => {
-    document.getElementById('nt-title').value='';
-    document.getElementById('nt-reward').value='';
-    document.getElementById('nt-desc').value='';
-    document.getElementById('nt-link').value='';
-    document.getElementById('nt-images').value='';
+  db.ref('tasks').push({ title, reward, description: desc, link, platform, images, proofType, status: 'active', createdAt: Date.now() }).then(() => {
+    ['nt-title','nt-reward','nt-desc','nt-link','nt-images'].forEach(id => document.getElementById(id).value='');
   });
 }
 
-const PLATFORM_LABELS = {
-  telegram: 'Telegram', twitter: 'Twitter (X)', instagram: 'Instagram',
-  facebook: 'Facebook', youtube: 'YouTube', tiktok: 'TikTok', other: 'Other'
-};
-const PLATFORM_COLORS = {
-  telegram: '#2aabee', twitter: '#8899a6', instagram: '#d6249f',
-  facebook: '#1877f2', youtube: '#ff0000', tiktok: '#8899a6', other: '#7b61ff'
-};
+const PLATFORM_LABELS = { telegram:'Telegram', twitter:'Twitter (X)', instagram:'Instagram', facebook:'Facebook', youtube:'YouTube', tiktok:'TikTok', other:'Other' };
+const PLATFORM_COLORS = { telegram:'#2aabee', twitter:'#8899a6', instagram:'#d6249f', facebook:'#1877f2', youtube:'#ff0000', tiktok:'#8899a6', other:'#7b61ff' };
 
 function renderTasksAdmin(){
   const list = document.getElementById('tasks-list');
   const entries = Object.entries(allTasksData).sort((a,b) => (b[1].createdAt||0) - (a[1].createdAt||0));
-  if(entries.length === 0){
-    list.innerHTML = '<div class="empty">No tasks published yet.</div>';
-    return;
-  }
+  if(entries.length === 0){ list.innerHTML = '<div class="empty">No tasks published yet.</div>'; return; }
   list.innerHTML = entries.map(([id, t]) => `
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:14px;">
@@ -658,40 +570,45 @@ function renderTasksAdmin(){
     </div>
   `).join('');
 }
+function toggleTask(id, cur){ db.ref('tasks/' + id + '/status').set(cur === 'active' ? 'inactive' : 'active'); }
+function deleteTask(id){ if(confirm('Delete this task permanently?')) db.ref('tasks/' + id).remove(); }
 
-function toggleTask(id, currentStatus){
-  db.ref('tasks/' + id + '/status').set(currentStatus === 'active' ? 'inactive' : 'active');
-}
-function deleteTask(id){
-  if(confirm('Delete this task permanently?')) db.ref('tasks/' + id).remove();
+/* ===================== Repeat Tasks ===================== */
+function toggleRtManual(){
+  document.getElementById('rt-name-manual-wrap').classList.toggle('hidden', document.getElementById('rt-name-mode').value !== 'manual');
+  document.getElementById('rt-pass-manual-wrap').classList.toggle('hidden', document.getElementById('rt-pass-mode').value !== 'manual');
 }
 
-/* ===================== Repeat Tasks (always pinned, unlimited daily completions) ===================== */
 function createRepeatTask(){
   const title = document.getElementById('rt-title').value.trim();
   const rewardUSD = parseFloat(document.getElementById('rt-reward').value);
   const reward = rewardUSD * USD_RATE;
   const desc = document.getElementById('rt-desc').value.trim();
   const link = document.getElementById('rt-link').value.trim();
+  const nameLabel = document.getElementById('rt-name-label').value;           // 'name' | 'username'
+  const nameMode = document.getElementById('rt-name-mode').value;             // 'auto' | 'manual'
+  const nameValue = nameMode === 'manual' ? document.getElementById('rt-name-value').value.trim() : '';
+  const passwordMode = document.getElementById('rt-pass-mode').value;         // 'auto' | 'manual'
+  const passwordValue = passwordMode === 'manual' ? document.getElementById('rt-pass-value').value.trim() : '';
   if(!title || !rewardUSD){ alert('Please enter a title and reward.'); return; }
+  if(nameMode === 'manual' && !nameValue){ alert('Please type the manual name/username.'); return; }
+  if(passwordMode === 'manual' && !passwordValue){ alert('Please type the manual password.'); return; }
 
   db.ref('repeatTasks').push({
-    title, reward, description: desc, link, status: 'active', createdAt: Date.now()
+    title, reward, description: desc, link, nameLabel, nameMode, nameValue, passwordMode, passwordValue,
+    status: 'active', createdAt: Date.now()
   }).then(() => {
-    document.getElementById('rt-title').value='';
-    document.getElementById('rt-reward').value='';
-    document.getElementById('rt-desc').value='';
-    document.getElementById('rt-link').value='';
+    ['rt-title','rt-reward','rt-desc','rt-link','rt-name-value','rt-pass-value'].forEach(id => document.getElementById(id).value='');
+    document.getElementById('rt-name-mode').value = 'auto';
+    document.getElementById('rt-pass-mode').value = 'auto';
+    toggleRtManual();
   });
 }
 
 function renderRepeatTasksAdmin(){
   const list = document.getElementById('repeat-tasks-list');
   const entries = Object.entries(repeatTasksData).sort((a,b) => (b[1].createdAt||0) - (a[1].createdAt||0));
-  if(entries.length === 0){
-    list.innerHTML = '<div class="empty">No repeat tasks published yet.</div>';
-    return;
-  }
+  if(entries.length === 0){ list.innerHTML = '<div class="empty">No repeat tasks published yet.</div>'; return; }
   list.innerHTML = entries.map(([id, t]) => `
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:14px;">
@@ -700,7 +617,11 @@ function renderRepeatTasksAdmin(){
           <span class="badge" style="background:rgba(123,97,255,0.15); color:#7b61ff;">🔁 Repeat</span>
           <h3 style="margin-top:8px;">${t.title}</h3>
           <p style="color:var(--text-dim); font-size:13px; margin-top:4px;">${t.description||''}</p>
-          <p style="font-size:12px; color:var(--text-dim); margin-top:6px;">Reward: <b style="color:var(--teal)">${moneyUSD(t.reward)}</b> (${money(t.reward)}) · Proof: generated name/password + UID + description</p>
+          <p style="font-size:12px; color:var(--text-dim); margin-top:6px;">Reward: <b style="color:var(--teal)">${moneyUSD(t.reward)}</b> (${money(t.reward)})</p>
+          <p style="font-size:12px; color:var(--text-dim); margin-top:4px;">
+            ${t.nameLabel==='username'?'Username':'Name'}: ${t.nameMode==='manual' ? 'manual — <b>'+(t.nameValue||'')+'</b>' : 'auto-generated'} ·
+            Password: ${t.passwordMode==='manual' ? 'manual — <b>'+(t.passwordValue||'')+'</b>' : 'auto-generated'} · + UID + description
+          </p>
           ${t.link ? `<p style="font-size:12px; margin-top:4px;"><a href="${t.link}" target="_blank" class="proof-link">${t.link}</a></p>` : ''}
         </div>
         <div class="actions">
@@ -711,31 +632,20 @@ function renderRepeatTasksAdmin(){
     </div>
   `).join('');
 }
+function toggleRepeatTask(id, cur){ db.ref('repeatTasks/' + id + '/status').set(cur === 'active' ? 'inactive' : 'active'); }
+function deleteRepeatTask(id){ if(confirm('Delete this repeat task permanently?')) db.ref('repeatTasks/' + id).remove(); }
 
-function toggleRepeatTask(id, currentStatus){
-  db.ref('repeatTasks/' + id + '/status').set(currentStatus === 'active' ? 'inactive' : 'active');
-}
-function deleteRepeatTask(id){
-  if(confirm('Delete this repeat task permanently?')) db.ref('repeatTasks/' + id).remove();
-}
-
-/* ===================== Submissions (approve / reject with referral logic) ===================== */
-
+/* ===================== Submissions ===================== */
 function renderSubmissions(subs){
   const body = document.getElementById('submissions-body');
   const emptyEl = document.getElementById('submissions-empty');
   const entries = Object.entries(subs).sort((a,b) => (b[1].submittedAt||0) - (a[1].submittedAt||0));
   document.getElementById('s-pending').textContent = entries.filter(([id,s]) => s.status==='pending').length;
-
   if(entries.length === 0){ body.innerHTML=''; emptyEl.classList.remove('hidden'); return; }
   emptyEl.classList.add('hidden');
 
   body.innerHTML = entries.map(([id, s]) => {
     const cls = s.status==='pending' ? 'b-pending' : s.status==='approved' ? 'b-approved' : 'b-rejected';
-    // Repeat-task submissions show the generated name/password (for the
-    // user's own reference), the UID they typed in, and an optional
-    // description — this is the actual proof the admin reviews. No
-    // cookies or session/account credentials are ever collected.
     const proofHtml = s.isRepeat
       ? `<div class="repeat-proof-box">
            <div class="rp-row"><span class="rp-label">Name:</span> ${s.revealedName||''}</div>
@@ -762,18 +672,17 @@ function renderSubmissions(subs){
 
 /*
   Referral rule:
-  - A referred user's first 3 approved tasks earn their referrer NOTHING.
-  - The moment the referred user's 3rd task is approved: the referral becomes
-    "valid" (referrer's referralCount goes up by 1), the referred user gets a
-    one-time ৳10 welcome bonus, but still no commission on this 3rd task.
-  - From the 4th approved task onward, the referrer earns 20% of every
-    task reward the referred user earns.
+  - A referred user's first 3 approved tasks earn their referrer nothing.
+  - On the 3rd approved task the referral becomes valid: referrer gets a one-time ৳5 bonus
+    and referralCount +1. From that 3rd task onward the referrer earns 20% of each task reward.
+  - Each referrer also gets a per-referral record at referrals/{referrerUid}/{referredUid}
+    ({name, approvedTasks, requiredTasks, valid, bonus, commission}) that the user app
+    reads to show progress and earnings for every referred person.
 */
 function approveSubmission(subId){
   db.ref('submissions/' + subId).get().then(snap => {
     const s = snap.val();
     if(!s || s.status !== 'pending') return;
-
     db.ref('submissions/' + subId + '/status').set('approved');
 
     const userRef = db.ref('users/' + s.uid);
@@ -782,22 +691,26 @@ function approveSubmission(subId){
       if(!u) return;
 
       const newApprovedCount = (u.approvedTasksCount||0) + 1;
-      const updates = {
+      userRef.update({
         balance: (u.balance||0) + Number(s.reward),
         totalEarned: (u.totalEarned||0) + Number(s.reward),
         approvedTasksCount: newApprovedCount
-      };
-      userRef.update(updates);
+      });
 
       if(!u.referredBy) return;
 
       const refRef = db.ref('users/' + u.referredBy);
+      const recRef = db.ref('referrals/' + u.referredBy + '/' + s.uid);
+
+      // Progress record shown to the referrer
+      recRef.update({
+        name: u.name || '', approvedTasks: newApprovedCount, requiredTasks: 3,
+        valid: newApprovedCount >= 3, updatedAt: Date.now()
+      });
 
       if(newApprovedCount === 3 && !u.referBonusGiven){
-        // Validation point: referral becomes valid. The REFERRER (not the
-        // referred user) gets a one-time ৳5 bonus, and starts earning 20%
-        // commission on every task from this point onward.
         userRef.update({ referBonusGiven: true });
+        recRef.child('bonus').set(5);
         refRef.get().then(refSnap => {
           const ref = refSnap.val();
           if(!ref) return;
@@ -809,7 +722,6 @@ function approveSubmission(subId){
         });
       }
 
-      // 20% commission to referrer — only once the referral is validated (from task 3 onward).
       if(newApprovedCount >= 3){
         const commission = Number(s.reward) * 0.20;
         refRef.get().then(refSnap => {
@@ -820,6 +732,7 @@ function approveSubmission(subId){
             totalEarned: (ref.totalEarned||0) + commission
           });
           db.ref('referralEarnings/' + u.referredBy).transaction(v => (v||0) + commission);
+          recRef.child('commission').transaction(v => (v||0) + commission);
         });
       }
     });
@@ -828,11 +741,8 @@ function approveSubmission(subId){
 
 function rejectSubmission(subId){
   const reason = prompt('Reason for rejecting this submission (shown to the user):');
-  if(reason === null) return; // admin cancelled
-  db.ref('submissions/' + subId).update({
-    status: 'rejected',
-    rejectReason: reason.trim() || 'No reason provided.'
-  });
+  if(reason === null) return;
+  db.ref('submissions/' + subId).update({ status: 'rejected', rejectReason: reason.trim() || 'No reason provided.' });
 }
 
 /* ===================== Withdrawals ===================== */
@@ -841,7 +751,6 @@ function renderWithdrawals(wds){
   const emptyEl = document.getElementById('withdrawals-empty');
   const entries = Object.entries(wds).sort((a,b) => (b[1].requestedAt||0) - (a[1].requestedAt||0));
   document.getElementById('s-withdraw').textContent = entries.filter(([id,w]) => w.status==='pending').length;
-
   if(entries.length === 0){ body.innerHTML=''; emptyEl.classList.remove('hidden'); return; }
   emptyEl.classList.add('hidden');
 
@@ -870,24 +779,19 @@ function approveWithdraw(id){
     const w = snap.val();
     if(!w || w.status !== 'pending') return;
     db.ref('withdrawals/' + id + '/status').set('approved');
-    // The amount actually paid out to the user (their held fee stays collected).
     db.ref('users/' + w.uid + '/totalWithdrawn').transaction(v => (v||0) + Number(w.amount));
   });
 }
 
 function rejectWithdraw(id){
   const reason = prompt('Reason for rejecting this withdrawal (shown to the user):');
-  if(reason === null) return; // admin cancelled
+  if(reason === null) return;
   db.ref('withdrawals/' + id).get().then(snap => {
     const w = snap.val();
     if(!w || w.status !== 'pending') return;
-    // refund everything that was held when the request was made (amount + charge)
     const totalHeld = Number(w.totalDeduct != null ? w.totalDeduct : w.amount);
     db.ref('users/' + w.uid + '/balance').transaction(v => (v||0) + totalHeld);
-    db.ref('withdrawals/' + id).update({
-      status: 'rejected',
-      rejectReason: reason.trim() || 'No reason provided.'
-    });
+    db.ref('withdrawals/' + id).update({ status: 'rejected', rejectReason: reason.trim() || 'No reason provided.' });
   });
 }
 
@@ -896,7 +800,6 @@ function renderUsers(){
   const body = document.getElementById('users-body');
   const query = (document.getElementById('user-search').value || '').trim().toLowerCase();
   let entries = Object.entries(allUsers).sort((a,b) => (b[1].createdAt||0) - (a[1].createdAt||0));
-
   if(query){
     entries = entries.filter(([uid, u]) =>
       (u.name||'').toLowerCase().includes(query) ||
@@ -904,14 +807,11 @@ function renderUsers(){
       (u.referCode||'').toLowerCase().includes(query)
     );
   }
-
   if(entries.length === 0){ body.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--text-dim);">No matching users.</td></tr>'; return; }
   body.innerHTML = entries.map(([uid, u]) => {
     const now = Date.now();
     const isBlocked = u.blocked && (!u.blockedUntil || u.blockedUntil > now);
-    const statusBadge = isBlocked
-      ? `<span class="badge b-rejected">Suspended</span>`
-      : `<span class="badge b-active">Active</span>`;
+    const statusBadge = isBlocked ? `<span class="badge b-rejected">Suspended</span>` : `<span class="badge b-active">Active</span>`;
     return `<tr>
       <td>${u.name||''}</td>
       <td>${u.email||''}</td>
@@ -924,7 +824,6 @@ function renderUsers(){
   }).join('');
 }
 
-/* ===================== User editor (edit / suspend / reset / notice) ===================== */
 function openUserEditor(uid){
   const u = allUsers[uid];
   if(!u) return;
@@ -934,18 +833,12 @@ function openUserEditor(uid){
   document.getElementById('ue-email').value = u.email || '';
   document.getElementById('ue-blocked').value = u.blocked ? 'yes' : 'no';
   document.getElementById('ue-blocked-until').value = u.blockedUntil ? new Date(u.blockedUntil - new Date().getTimezoneOffset()*60000).toISOString().slice(0,16) : '';
-  document.getElementById('ue-notice').value = '';
-  document.getElementById('ue-notice-image').value = '';
-  document.getElementById('ue-notice-btn-label').value = '';
-  document.getElementById('ue-notice-btn-url').value = '';
+  ['ue-notice','ue-notice-image','ue-notice-btn-label','ue-notice-btn-url'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('ue-msg').style.display = 'none';
   document.getElementById('user-editor-card').style.display = 'block';
   document.getElementById('user-editor-card').scrollIntoView({behavior:'smooth'});
 }
-
-function closeUserEditor(){
-  document.getElementById('user-editor-card').style.display = 'none';
-}
+function closeUserEditor(){ document.getElementById('user-editor-card').style.display = 'none'; }
 
 function saveUserEdits(){
   const uid = document.getElementById('ue-uid').value;
@@ -955,7 +848,6 @@ function saveUserEdits(){
   const blocked = document.getElementById('ue-blocked').value === 'yes';
   const untilStr = document.getElementById('ue-blocked-until').value;
   const blockedUntil = untilStr ? new Date(untilStr).getTime() : null;
-
   db.ref('users/' + uid).update({ name, balance, email, blocked, blockedUntil }).then(() => {
     const msg = document.getElementById('ue-msg');
     msg.style.color = 'var(--teal)';
@@ -995,10 +887,7 @@ function sendPersonalNotice(){
     msg.style.color = 'var(--teal)';
     msg.textContent = 'Notice sent — they will see it next time they open the app.';
     msg.style.display = 'block';
-    document.getElementById('ue-notice').value = '';
-    document.getElementById('ue-notice-image').value = '';
-    document.getElementById('ue-notice-btn-label').value = '';
-    document.getElementById('ue-notice-btn-url').value = '';
+    ['ue-notice','ue-notice-image','ue-notice-btn-label','ue-notice-btn-url'].forEach(id => document.getElementById(id).value = '');
   });
 }
 
@@ -1011,8 +900,7 @@ function sendBroadcast(){
   if(!message){ status.style.color='var(--danger)'; status.textContent='Write a message first.'; status.style.display='block'; return; }
   if(buttonLabel && !buttonUrl){ status.style.color='var(--danger)'; status.textContent='Add a button URL, or clear the button label.'; status.style.display='block'; return; }
   db.ref('notices/broadcast').set({
-    message, image: image || null, buttonLabel: buttonLabel || null, buttonUrl: buttonUrl || null,
-    createdAt: Date.now()
+    message, image: image || null, buttonLabel: buttonLabel || null, buttonUrl: buttonUrl || null, createdAt: Date.now()
   }).then(() => {
     status.style.color = 'var(--teal)';
     status.textContent = 'Broadcast sent to all users.';
@@ -1025,10 +913,7 @@ function sendBroadcast(){
 function renderMethodsList(methods){
   const list = document.getElementById('methods-list');
   const entries = Object.entries(methods).sort((a,b) => a[0].localeCompare(b[0]));
-  if(entries.length === 0){
-    list.innerHTML = '<p style="color:var(--text-dim); font-size:13px;">No withdrawal methods yet.</p>';
-    return;
-  }
+  if(entries.length === 0){ list.innerHTML = '<p style="color:var(--text-dim); font-size:13px;">No withdrawal methods yet.</p>'; return; }
   list.innerHTML = entries.map(([key, m]) => {
     const feeParts = [];
     if(m.feePercent) feeParts.push(m.feePercent + '%');
@@ -1056,41 +941,20 @@ function addMethod(){
   const max = parseFloat(document.getElementById('mth-max').value);
   const feePercent = parseFloat(document.getElementById('mth-fee-percent').value) || 0;
   const feeFixed = parseFloat(document.getElementById('mth-fee-fixed').value) || 0;
-  if(!key || !name || !rate || !min || !max){
-    alert('Please fill in key, name, rate, min, and max.');
-    return;
-  }
+  if(!key || !name || !rate || !min || !max){ alert('Please fill in key, name, rate, min, and max.'); return; }
   if(min >= max){ alert('Min must be less than max.'); return; }
-  db.ref('settings/withdrawMethods/' + key).set({
-    name, symbol, rate, min, max, feePercent, feeFixed, enabled: true
-  }).then(() => {
-    document.getElementById('mth-key').value = '';
-    document.getElementById('mth-name').value = '';
-    document.getElementById('mth-symbol').value = '';
-    document.getElementById('mth-rate').value = '';
-    document.getElementById('mth-min').value = '';
-    document.getElementById('mth-max').value = '';
-    document.getElementById('mth-fee-percent').value = '';
-    document.getElementById('mth-fee-fixed').value = '';
+  db.ref('settings/withdrawMethods/' + key).set({ name, symbol, rate, min, max, feePercent, feeFixed, enabled: true }).then(() => {
+    ['mth-key','mth-name','mth-symbol','mth-rate','mth-min','mth-max','mth-fee-percent','mth-fee-fixed'].forEach(id => document.getElementById(id).value='');
   });
 }
-
-function toggleMethod(key, enabled){
-  db.ref('settings/withdrawMethods/' + key + '/enabled').set(enabled);
-}
-
-function deleteMethod(key){
-  if(confirm('Remove the ' + key + ' withdrawal method?')) db.ref('settings/withdrawMethods/' + key).remove();
-}
+function toggleMethod(key, enabled){ db.ref('settings/withdrawMethods/' + key + '/enabled').set(enabled); }
+function deleteMethod(key){ if(confirm('Remove the ' + key + ' withdrawal method?')) db.ref('settings/withdrawMethods/' + key).remove(); }
 
 /* ===================== Currencies ===================== */
 function renderCurrencyList(currencies){
   const list = document.getElementById('currency-list');
   const entries = Object.entries(currencies).sort((a,b) => a[0].localeCompare(b[0]));
-  if(entries.length === 0){
-    list.innerHTML = '<p style="color:var(--text-dim); font-size:13px;">No currencies added yet.</p>';
-    return;
-  }
+  if(entries.length === 0){ list.innerHTML = '<p style="color:var(--text-dim); font-size:13px;">No currencies added yet.</p>'; return; }
   list.innerHTML = entries.map(([code, c]) => `
     <div style="display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid var(--card-border); font-size:13px; gap:10px;">
       <div><b>${code}</b> ${c.symbol||''} — ${c.name||''} <span style="color:var(--text-dim);">(rate ${c.rate})</span> ${!c.enabled ? '<span class="badge b-rejected" style="margin-left:6px;">Blocked</span>' : ''}</div>
@@ -1109,20 +973,11 @@ function addCurrency(){
   const rate = parseFloat(document.getElementById('cur-rate').value);
   if(!code || !name || !rate){ alert('Please fill in code, name, and rate.'); return; }
   db.ref('settings/currencies/' + code).set({ name, symbol, rate, enabled: true }).then(() => {
-    document.getElementById('cur-code').value = '';
-    document.getElementById('cur-symbol').value = '';
-    document.getElementById('cur-name').value = '';
-    document.getElementById('cur-rate').value = '';
+    ['cur-code','cur-symbol','cur-name','cur-rate'].forEach(id => document.getElementById(id).value='');
   });
 }
-
-function toggleCurrency(code, enabled){
-  db.ref('settings/currencies/' + code + '/enabled').set(enabled);
-}
-
-function deleteCurrency(code){
-  if(confirm('Remove ' + code + ' from the currency list?')) db.ref('settings/currencies/' + code).remove();
-}
+function toggleCurrency(code, enabled){ db.ref('settings/currencies/' + code + '/enabled').set(enabled); }
+function deleteCurrency(code){ if(confirm('Remove ' + code + ' from the currency list?')) db.ref('settings/currencies/' + code).remove(); }
 
 /* ===================== Support links ===================== */
 function saveSupportLinks(){
