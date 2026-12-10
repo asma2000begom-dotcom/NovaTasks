@@ -114,6 +114,7 @@ td{padding:12px 8px; border-bottom:1px solid var(--card-border); vertical-align:
       <button data-tab="submissions" onclick="switchTab('submissions')">Submissions</button>
       <button data-tab="withdrawals" onclick="switchTab('withdrawals')">Withdrawals</button>
       <button data-tab="users" onclick="switchTab('users')">Users</button>
+      <button data-tab="bulk" onclick="switchTab('bulk')">Bulk UID</button>
       <button data-tab="notices" onclick="switchTab('notices')">Notices</button>
       <button data-tab="settings" onclick="switchTab('settings')">Settings</button>
     </div>
@@ -178,6 +179,10 @@ https://example.com/image2.jpg"></textarea>
         <div class="field"><label>Password source</label>
           <select id="rt-pass-mode" onchange="toggleRtManual()"><option value="auto">Auto-generate (random + # + date)</option><option value="manual">Manual (I write it)</option></select></div>
         <div class="field hidden" id="rt-pass-manual-wrap"><label>Manual password (same for every user)</label><input type="text" id="rt-pass-value" placeholder="e.g. Nova@12345"></div>
+        <div class="grid2">
+          <div class="field"><label>Description field name (shown to user)</label><input type="text" id="rt-desc-label" placeholder="Description  (e.g. Note, Submit, Proof)"></div>
+          <div class="field"><label>Description placeholder (optional)</label><input type="text" id="rt-desc-ph" placeholder="e.g. Write anything you want to tell us"></div>
+        </div>
         <div class="field"><label>Task link (optional — the site/app the user uses the name/password on)</label><input type="text" id="rt-link" placeholder="https://..."></div>
         <button class="btn" onclick="createRepeatTask()">Publish repeat task</button>
       </div>
@@ -239,6 +244,38 @@ https://example.com/image2.jpg"></textarea>
         <table><thead><tr><th>Name</th><th>Email</th><th>Account ID</th><th>Balance</th><th>Status</th><th>Referrals</th><th>Action</th></tr></thead>
         <tbody id="users-body"></tbody></table>
       </div>
+    </div>
+
+    <!-- BULK UID (Repeat tasks only) -->
+    <div class="tabpage" id="tab-bulk">
+      <p style="color:var(--text-dim); font-size:12.5px; margin-bottom:14px;">Works only on 🔁 Repeat · Unlimited task submissions. Paste one UID per line. Every pending repeat submission with that UID is processed once; already approved/rejected ones are never touched again. Normal tasks are unaffected.</p>
+      <div class="grid2">
+        <div class="card" style="border-color:rgba(6,214,160,.55);">
+          <span class="badge b-approved">Approve</span>
+          <h3 style="margin:10px 0 8px;">Bulk Approve</h3>
+          <div class="field"><textarea id="bulk-approve-uids" rows="9" placeholder="123456789&#10;987654321"></textarea></div>
+          <button class="btn ok full" id="bulk-approve-btn" onclick="runBulk('approve')">Approve All</button>
+        </div>
+        <div class="card" style="border-color:rgba(255,84,112,.55);">
+          <span class="badge b-rejected">Reject</span>
+          <h3 style="margin:10px 0 8px;">Bulk Reject</h3>
+          <div class="field"><textarea id="bulk-reject-uids" rows="6" placeholder="111111111&#10;222222222"></textarea></div>
+          <div class="field"><label>Reject reason (shown to users)</label><input type="text" id="bulk-reject-reason" placeholder="e.g. Invalid UID"></div>
+          <button class="btn danger full" id="bulk-reject-btn" onclick="runBulk('reject')">Reject All</button>
+        </div>
+      </div>
+      <div class="card hidden" id="bulk-progress-card">
+        <div id="bulk-progress-text" style="font-size:13px; margin-bottom:8px;">Processing…</div>
+        <div style="height:10px; border-radius:6px; background:rgba(255,255,255,.1); overflow:hidden;"><div id="bulk-progress-bar" style="height:100%; width:0; background:linear-gradient(90deg,var(--gold),var(--coral)); transition:width .2s;"></div></div>
+      </div>
+      <div class="card hidden" id="bulk-result-card"></div>
+      <div class="card" style="padding:14px 20px;">
+        <h3 style="margin-bottom:10px;">Processing history</h3>
+        <div style="overflow-x:auto;"><table><thead><tr><th>Batch</th><th>Admin</th><th>Type</th><th>UIDs</th><th>Approved</th><th>Rejected</th><th>Date</th><th></th></tr></thead>
+        <tbody id="bulk-history-body"></tbody></table></div>
+        <div class="empty hidden" id="bulk-history-empty">No bulk operations yet.</div>
+      </div>
+      <div class="card hidden" id="bulk-detail-card"></div>
     </div>
 
     <!-- NOTICES -->
@@ -466,6 +503,7 @@ function initAdminData(){
   db.ref('submissions').once('value', () => { submissionListenerReady = true; });
 
   db.ref('withdrawals').on('value', snap => { renderWithdrawals(snap.val() || {}); });
+  db.ref('bulkBatches').on('value', snap => { renderBulkHistory(snap.val() || {}); });
 
   db.ref('settings/support').on('value', snap => {
     const s = snap.val() || {};
@@ -585,6 +623,8 @@ function createRepeatTask(){
   const reward = rewardUSD * USD_RATE;
   const desc = document.getElementById('rt-desc').value.trim();
   const link = document.getElementById('rt-link').value.trim();
+  const descLabel = document.getElementById('rt-desc-label').value.trim() || 'Description';
+  const descPlaceholder = document.getElementById('rt-desc-ph').value.trim();
   const nameLabel = document.getElementById('rt-name-label').value;           // 'name' | 'username'
   const nameMode = document.getElementById('rt-name-mode').value;             // 'auto' | 'manual'
   const nameValue = nameMode === 'manual' ? document.getElementById('rt-name-value').value.trim() : '';
@@ -595,10 +635,10 @@ function createRepeatTask(){
   if(passwordMode === 'manual' && !passwordValue){ alert('Please type the manual password.'); return; }
 
   db.ref('repeatTasks').push({
-    title, reward, description: desc, link, nameLabel, nameMode, nameValue, passwordMode, passwordValue,
+    title, reward, description: desc, link, descLabel, descPlaceholder, nameLabel, nameMode, nameValue, passwordMode, passwordValue,
     status: 'active', createdAt: Date.now()
   }).then(() => {
-    ['rt-title','rt-reward','rt-desc','rt-link','rt-name-value','rt-pass-value'].forEach(id => document.getElementById(id).value='');
+    ['rt-title','rt-reward','rt-desc','rt-link','rt-name-value','rt-pass-value','rt-desc-label','rt-desc-ph'].forEach(id => document.getElementById(id).value='');
     document.getElementById('rt-name-mode').value = 'auto';
     document.getElementById('rt-pass-mode').value = 'auto';
     toggleRtManual();
@@ -620,7 +660,7 @@ function renderRepeatTasksAdmin(){
           <p style="font-size:12px; color:var(--text-dim); margin-top:6px;">Reward: <b style="color:var(--teal)">${moneyUSD(t.reward)}</b> (${money(t.reward)})</p>
           <p style="font-size:12px; color:var(--text-dim); margin-top:4px;">
             ${t.nameLabel==='username'?'Username':'Name'}: ${t.nameMode==='manual' ? 'manual — <b>'+(t.nameValue||'')+'</b>' : 'auto-generated'} ·
-            Password: ${t.passwordMode==='manual' ? 'manual — <b>'+(t.passwordValue||'')+'</b>' : 'auto-generated'} · + UID + description
+            Password: ${t.passwordMode==='manual' ? 'manual — <b>'+(t.passwordValue||'')+'</b>' : 'auto-generated'} · + UID + ${esc(t.descLabel||'Description')}
           </p>
           ${t.link ? `<p style="font-size:12px; margin-top:4px;"><a href="${t.link}" target="_blank" class="proof-link">${t.link}</a></p>` : ''}
         </div>
@@ -679,70 +719,243 @@ function renderSubmissions(subs){
     ({name, approvedTasks, requiredTasks, valid, bonus, commission}) that the user app
     reads to show progress and earnings for every referred person.
 */
-function approveSubmission(subId){
-  db.ref('submissions/' + subId).get().then(snap => {
-    const s = snap.val();
-    if(!s || s.status !== 'pending') return;
-    db.ref('submissions/' + subId + '/status').set('approved');
+/* Atomically move a submission pending -> newStatus. Only ONE caller can win
+   (double clicks, two admins, overlapping bulk runs), so rewards are paid once. */
+function claimStatus(subId, newStatus){
+  return db.ref('submissions/' + subId + '/status').transaction(
+    v => v === null ? v : (v === 'pending' ? newStatus : undefined)
+  ).then(r => r.committed && r.snapshot.val() === newStatus);
+}
 
-    const userRef = db.ref('users/' + s.uid);
-    userRef.get().then(uSnap => {
-      const u = uSnap.val();
-      if(!u) return;
+/* Existing earnings + referral rules, applied with atomic increments. Call only after claimStatus() succeeded. */
+async function applyApproval(s){
+  const reward = Number(s.reward) || 0;
+  const userRef = db.ref('users/' + s.uid);
+  const u = (await userRef.get()).val();
+  if(!u) return;
+  const cnt = (await userRef.child('approvedTasksCount').transaction(v => (v||0) + 1)).snapshot.val();
+  await userRef.child('balance').transaction(v => (v||0) + reward);
+  await userRef.child('totalEarned').transaction(v => (v||0) + reward);
+  if(!u.referredBy) return;
 
-      const newApprovedCount = (u.approvedTasksCount||0) + 1;
-      userRef.update({
-        balance: (u.balance||0) + Number(s.reward),
-        totalEarned: (u.totalEarned||0) + Number(s.reward),
-        approvedTasksCount: newApprovedCount
-      });
+  const refRef = db.ref('users/' + u.referredBy);
+  if(!(await refRef.get()).exists()) return;
+  const recRef = db.ref('referrals/' + u.referredBy + '/' + s.uid);
+  await recRef.update({ name: u.name || '', approvedTasks: cnt, requiredTasks: 3, valid: cnt >= 3, updatedAt: Date.now() });
 
-      if(!u.referredBy) return;
+  if(cnt === 3){
+    const flag = await userRef.child('referBonusGiven').transaction(v => v ? undefined : true);
+    if(flag.committed){
+      await recRef.child('bonus').set(5);
+      await refRef.child('balance').transaction(v => (v||0) + 5);
+      await refRef.child('totalEarned').transaction(v => (v||0) + 5);
+      await refRef.child('referralCount').transaction(v => (v||0) + 1);
+    }
+  }
+  if(cnt >= 3){
+    const commission = reward * 0.20;
+    await refRef.child('balance').transaction(v => (v||0) + commission);
+    await refRef.child('totalEarned').transaction(v => (v||0) + commission);
+    await db.ref('referralEarnings/' + u.referredBy).transaction(v => (v||0) + commission);
+    await recRef.child('commission').transaction(v => (v||0) + commission);
+  }
+}
 
-      const refRef = db.ref('users/' + u.referredBy);
-      const recRef = db.ref('referrals/' + u.referredBy + '/' + s.uid);
+async function approveSubmission(subId){
+  const s = (await db.ref('submissions/' + subId).get()).val();
+  if(!s || s.status !== 'pending') return false;
+  if(!(await claimStatus(subId, 'approved'))) return false;
+  await applyApproval(s);
+  return true;
+}
 
-      // Progress record shown to the referrer
-      recRef.update({
-        name: u.name || '', approvedTasks: newApprovedCount, requiredTasks: 3,
-        valid: newApprovedCount >= 3, updatedAt: Date.now()
-      });
+async function rejectSubmission(subId){
+  const reason = prompt('Reason for rejecting this submission (shown to the user):');
+  if(reason === null) return;
+  if(await claimStatus(subId, 'rejected')){
+    await db.ref('submissions/' + subId).update({ rejectReason: reason.trim() || 'No reason provided.' });
+  }
+}
 
-      if(newApprovedCount === 3 && !u.referBonusGiven){
-        userRef.update({ referBonusGiven: true });
-        recRef.child('bonus').set(5);
-        refRef.get().then(refSnap => {
-          const ref = refSnap.val();
-          if(!ref) return;
-          refRef.update({
-            balance: (ref.balance||0) + 5,
-            totalEarned: (ref.totalEarned||0) + 5,
-            referralCount: (ref.referralCount||0) + 1
-          });
-        });
-      }
+/* ===================== Bulk UID (repeat tasks only) ===================== */
+function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-      if(newApprovedCount >= 3){
-        const commission = Number(s.reward) * 0.20;
-        refRef.get().then(refSnap => {
-          const ref = refSnap.val();
-          if(!ref) return;
-          refRef.update({
-            balance: (ref.balance||0) + commission,
-            totalEarned: (ref.totalEarned||0) + commission
-          });
-          db.ref('referralEarnings/' + u.referredBy).transaction(v => (v||0) + commission);
-          recRef.child('commission').transaction(v => (v||0) + commission);
-        });
-      }
-    });
+function parseUIDs(text){
+  const seen = new Set(), out = [];
+  String(text||'').split(/[\s,]+/).forEach(x => { const u = x.trim(); if(u && !seen.has(u)){ seen.add(u); out.push(u); } });
+  return out;
+}
+
+function planBulk(uids, subs){
+  const byUid = {};
+  Object.entries(subs || {}).forEach(([id, s]) => {
+    if(!s || !s.isRepeat) return;                       // normal tasks are never touched
+    const k = String(s.proofUID == null ? '' : s.proofUID).trim();
+    if(!k) return;
+    (byUid[k] = byUid[k] || []).push([id, s]);
+  });
+  return uids.map(uid => {
+    const all = byUid[uid] || [];
+    const pending = all.filter(([id, s]) => s.status === 'pending').map(([id]) => id);
+    return { uid, found: all.length > 0, total: all.length, pending };
   });
 }
 
-function rejectSubmission(subId){
-  const reason = prompt('Reason for rejecting this submission (shown to the user):');
-  if(reason === null) return;
-  db.ref('submissions/' + subId).update({ status: 'rejected', rejectReason: reason.trim() || 'No reason provided.' });
+async function executeBulk(type, plan, reason, onProgress){
+  const target = type === 'approve' ? 'approved' : 'rejected';
+  const totalWork = plan.reduce((n, p) => n + p.pending.length, 0);
+  let doneWork = 0;
+  const results = [];
+  for(const p of plan){
+    const r = { uid: p.uid, status: '', affected: [], failed: [] };
+    if(!p.found){ r.status = 'not_found'; }
+    else if(!p.pending.length){ r.status = 'already_processed'; }
+    else {
+      for(const id of p.pending){
+        try{
+          const fresh = (await db.ref('submissions/' + id).get()).val();
+          if(fresh && fresh.isRepeat && fresh.status === 'pending' && await claimStatus(id, target)){
+            if(type === 'approve') await applyApproval(fresh);
+            else await db.ref('submissions/' + id).update({ rejectReason: reason });
+            await db.ref('submissions/' + id).update({ processedBy: (auth.currentUser && auth.currentUser.email) || '', processedAt: Date.now(), processedVia: 'bulk' });
+            r.affected.push({ id, prev: 'pending', next: target });
+          }
+        }catch(e){
+          r.failed.push({ id, error: String((e && e.message) || e) });
+        }
+        doneWork++; if(onProgress) onProgress(doneWork, totalWork);
+      }
+      r.status = r.failed.length ? (r.affected.length ? 'partial' : 'failed') : (r.affected.length ? 'done' : 'already_processed');
+    }
+    results.push(r);
+  }
+  return results;
+}
+
+function summarizeBulk(type, results){
+  return {
+    totalUIDs: results.length,
+    approved: type === 'approve' ? results.reduce((n, r) => n + r.affected.length, 0) : 0,
+    rejected: type === 'reject' ? results.reduce((n, r) => n + r.affected.length, 0) : 0,
+    notFound: results.filter(r => r.status === 'not_found').length,
+    alreadyProcessed: results.filter(r => r.status === 'already_processed').length,
+    failed: results.reduce((n, r) => n + r.failed.length, 0)
+  };
+}
+
+async function saveBatch(type, results, sum, reason){
+  const ref = db.ref('bulkBatches').push();
+  const batchId = ref.key;
+  const adminEmail = (auth.currentUser && auth.currentUser.email) || '';
+  const adminId = (auth.currentUser && auth.currentUser.uid) || '';
+  await db.ref('bulkBatchDetails/' + batchId).set({ results: JSON.parse(JSON.stringify(results)), reason: reason || '' });
+  await ref.set({ batchId, type, adminId, adminName: adminEmail, createdAt: Date.now(), ...sum });
+  return batchId;
+}
+
+let bulkBusy = false;
+function bulkToast(msg, isErr){
+  const el = document.getElementById('bulk-result-card');
+  el.classList.remove('hidden');
+  el.innerHTML = `<p style="color:${isErr ? 'var(--danger)' : 'var(--teal)'}; font-size:14px;">${esc(msg)}</p>`;
+}
+function setBulkBusy(b){
+  bulkBusy = b;
+  ['bulk-approve-btn','bulk-reject-btn'].forEach(id => { const el = document.getElementById(id); if(el) el.disabled = b; });
+}
+
+const BULK_STATUS = {
+  done: ['Done','b-approved'], partial: ['Partial','b-pending'], failed: ['Failed','b-rejected'],
+  not_found: ['Not found','b-inactive'], already_processed: ['Already processed','b-pending']
+};
+
+function renderBulkResults(type, results, sum, batchId){
+  const card = document.getElementById('bulk-result-card');
+  card.classList.remove('hidden');
+  const stat = (n, l) => `<div class="card stat-mini" style="margin:0;"><div class="num">${n}</div><div class="lbl">${l}</div></div>`;
+  card.innerHTML = `
+    <h3 style="margin-bottom:12px;">Result ${batchId ? '<span style="color:var(--text-dim); font-size:12px; font-weight:400;">· batch ' + esc(batchId) + '</span>' : ''}</h3>
+    <div class="stat-strip" style="grid-template-columns:repeat(3,1fr);">
+      ${stat(sum.totalUIDs,'UIDs submitted')}${stat(type==='approve'?sum.approved:sum.rejected, type==='approve'?'Approved':'Rejected')}
+      ${stat(sum.notFound,'Not found')}${stat(sum.alreadyProcessed,'Already processed')}${stat(sum.failed,'Failed records')}
+    </div>
+    <div style="overflow-x:auto;"><table><thead><tr><th>UID</th><th>Result</th><th>Submissions changed</th><th>Notes</th></tr></thead><tbody>
+    ${results.map(r => { const m = BULK_STATUS[r.status] || [r.status,'b-inactive'];
+      return `<tr><td>${esc(r.uid)}</td><td><span class="badge ${m[1]}">${m[0]}</span></td><td>${r.affected.length}</td>
+      <td style="font-size:12px; color:var(--text-dim);">${r.failed.map(f => esc(f.id) + ': ' + esc(f.error)).join('<br>')}</td></tr>`; }).join('')}
+    </tbody></table></div>`;
+}
+
+async function runBulk(type){
+  if(bulkBusy) return;
+  const other = type === 'approve' ? 'reject' : 'approve';
+  const uids = parseUIDs(document.getElementById('bulk-' + type + '-uids').value);
+  const otherSet = new Set(parseUIDs(document.getElementById('bulk-' + other + '-uids').value));
+  if(!uids.length){ bulkToast('Paste at least one UID first.', true); return; }
+  const clash = uids.filter(u => otherSet.has(u));
+  if(clash.length){ bulkToast('These UIDs are in both the Approve and Reject lists: ' + clash.slice(0,5).join(', ') + (clash.length>5?' …':''), true); return; }
+
+  setBulkBusy(true);
+  try{
+    const subs = (await db.ref('submissions').get()).val() || {};
+    const plan = planBulk(uids, subs);
+    const toChange = plan.reduce((n, p) => n + p.pending.length, 0);
+    const notFound = plan.filter(p => !p.found).length;
+    const already = plan.filter(p => p.found && !p.pending.length).length;
+    const reason = type === 'reject' ? (document.getElementById('bulk-reject-reason').value.trim() || 'Rejected by admin.') : '';
+
+    if(!toChange){
+      const results = await executeBulk(type, plan, reason);
+      renderBulkResults(type, results, summarizeBulk(type, results), null);
+      return;
+    }
+    const ok = confirm(`${type === 'approve' ? 'APPROVE' : 'REJECT'} ${plan.length} UID(s)?\n\n• ${toChange} pending repeat submission(s) will be ${type === 'approve' ? 'approved and paid' : 'rejected'}\n• ${notFound} UID(s) not found\n• ${already} UID(s) already processed\n\nThis cannot be undone.`);
+    if(!ok) return;
+
+    const pc = document.getElementById('bulk-progress-card'); pc.classList.remove('hidden');
+    const bar = document.getElementById('bulk-progress-bar'), txt = document.getElementById('bulk-progress-text');
+    bar.style.width = '0'; txt.textContent = 'Processing 0 / ' + toChange;
+    const results = await executeBulk(type, plan, reason, (d, t) => { bar.style.width = Math.round(d/t*100) + '%'; txt.textContent = 'Processing ' + d + ' / ' + t; });
+    const sum = summarizeBulk(type, results);
+    const batchId = await saveBatch(type, results, sum, reason);
+    txt.textContent = 'Finished'; bar.style.width = '100%';
+    renderBulkResults(type, results, sum, batchId);
+    document.getElementById('bulk-' + type + '-uids').value = '';
+  }catch(e){
+    bulkToast('Bulk run failed: ' + ((e && e.message) || e), true);
+  }finally{
+    setBulkBusy(false);
+  }
+}
+
+function renderBulkHistory(batches){
+  const body = document.getElementById('bulk-history-body');
+  const empty = document.getElementById('bulk-history-empty');
+  const entries = Object.values(batches).sort((a,b) => (b.createdAt||0) - (a.createdAt||0)).slice(0, 50);
+  if(!entries.length){ body.innerHTML = ''; empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+  body.innerHTML = entries.map(b => `<tr>
+    <td style="font-size:11px;">${esc((b.batchId||'').slice(-8))}</td><td>${esc(b.adminName||'')}</td>
+    <td><span class="badge ${b.type==='approve'?'b-approved':'b-rejected'}">${esc(b.type)}</span></td>
+    <td>${b.totalUIDs||0}</td><td>${b.approved||0}</td><td>${b.rejected||0}</td>
+    <td style="font-size:12px;">${new Date(b.createdAt||0).toLocaleString()}</td>
+    <td><button class="btn secondary" style="padding:6px 10px; font-size:12px;" onclick="viewBatch('${esc(b.batchId)}')">View</button></td></tr>`).join('');
+}
+
+async function viewBatch(id){
+  const [h, d] = await Promise.all([db.ref('bulkBatches/' + id).get(), db.ref('bulkBatchDetails/' + id).get()]);
+  const b = h.val() || {}, det = d.val() || {};
+  const card = document.getElementById('bulk-detail-card');
+  card.classList.remove('hidden');
+  card.innerHTML = `<h3 style="margin-bottom:6px;">Batch ${esc(id)}</h3>
+    <p style="font-size:12px; color:var(--text-dim); margin-bottom:10px;">${esc(b.type)} · by ${esc(b.adminName||'')} (${esc(b.adminId||'')}) · ${new Date(b.createdAt||0).toLocaleString()}${det.reason ? ' · reason: ' + esc(det.reason) : ''}</p>
+    <div style="overflow-x:auto;"><table><thead><tr><th>UID</th><th>Result</th><th>Submission IDs (previous → new)</th></tr></thead><tbody>
+    ${(det.results||[]).map(r => { const m = BULK_STATUS[r.status] || [r.status,'b-inactive'];
+      return `<tr><td>${esc(r.uid)}</td><td><span class="badge ${m[1]}">${m[0]}</span></td>
+      <td style="font-size:11.5px;">${(r.affected||[]).map(a => esc(a.id) + ': ' + esc(a.prev) + ' → ' + esc(a.next)).join('<br>')}${(r.failed||[]).map(f => '<br><span style="color:var(--danger)">' + esc(f.id) + ' failed: ' + esc(f.error) + '</span>').join('')}</td></tr>`; }).join('')}
+    </tbody></table></div>
+    <button class="btn secondary" style="margin-top:12px;" onclick="document.getElementById('bulk-detail-card').classList.add('hidden')">Close</button>`;
+  card.scrollIntoView({behavior:'smooth'});
 }
 
 /* ===================== Withdrawals ===================== */
