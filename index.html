@@ -179,9 +179,10 @@ https://example.com/image2.jpg"></textarea>
         <div class="field"><label>Password source</label>
           <select id="rt-pass-mode" onchange="toggleRtManual()"><option value="auto">Auto-generate (random + # + date)</option><option value="manual">Manual (I write it)</option></select></div>
         <div class="field hidden" id="rt-pass-manual-wrap"><label>Manual password (same for every user)</label><input type="text" id="rt-pass-value" placeholder="e.g. Nova@12345"></div>
-        <div class="grid2">
-          <div class="field"><label>Description field name (shown to user)</label><input type="text" id="rt-desc-label" placeholder="Description  (e.g. Note, Submit, Proof)"></div>
-          <div class="field"><label>Description placeholder (optional)</label><input type="text" id="rt-desc-ph" placeholder="e.g. Write anything you want to tell us"></div>
+        <div class="field">
+          <label>Description fields (shown to the user)</label>
+          <div id="rt-desc-list"></div>
+          <button type="button" class="btn secondary" style="margin-top:8px;" onclick="addDescRow()">＋ Add another description</button>
         </div>
         <div class="field"><label>Task link (optional — the site/app the user uses the name/password on)</label><input type="text" id="rt-link" placeholder="https://..."></div>
         <button class="btn" onclick="createRepeatTask()">Publish repeat task</button>
@@ -339,6 +340,11 @@ https://example.com/image2.jpg"></textarea>
           <div class="field"><label>Charge % (optional)</label><input type="number" id="mth-fee-percent" placeholder="0"></div>
           <div class="field"><label>Fixed charge ৳ (optional)</label><input type="number" id="mth-fee-fixed" placeholder="0"></div>
         </div>
+        <div class="grid2">
+          <div class="field"><label>Brand color (optional, e.g. #e2136e)</label><input type="text" id="mth-color" placeholder="#e2136e"></div>
+          <div class="field"><label>Icon image URL (optional)</label><input type="text" id="mth-icon" placeholder="https://.../logo.png"></div>
+        </div>
+        <div class="field"><label>Background emoji (optional, e.g. 💸)</label><input type="text" id="mth-emoji" placeholder="💸"></div>
         <button class="btn" onclick="addMethod()">Add / update method</button>
       </div>
 
@@ -612,6 +618,31 @@ function toggleTask(id, cur){ db.ref('tasks/' + id + '/status').set(cur === 'act
 function deleteTask(id){ if(confirm('Delete this task permanently?')) db.ref('tasks/' + id).remove(); }
 
 /* ===================== Repeat Tasks ===================== */
+/* Multiple description fields: one is always there, ＋ adds more */
+function addDescRow(label, ph){
+  var list = document.getElementById('rt-desc-list');
+  var first = list.children.length === 0;
+  var row = document.createElement('div');
+  row.className = 'desc-row';
+  row.style.cssText = 'display:grid; grid-template-columns:1fr 1fr auto; gap:8px; margin-bottom:8px; align-items:center;';
+  row.innerHTML = '<input type="text" class="dl" placeholder="Field name (e.g. Description, Note, Proof)">' +
+    '<input type="text" class="dp" placeholder="Placeholder (optional)">' +
+    (first ? '<span style="width:34px"></span>' : '<button type="button" class="btn danger" style="padding:8px 12px;" aria-label="Remove">✕</button>');
+  row.querySelector('.dl').value = label || '';
+  row.querySelector('.dp').value = ph || '';
+  var rm = row.querySelector('button'); if(rm) rm.onclick = function(){ row.remove(); };
+  list.appendChild(row);
+}
+function resetDescRows(){ document.getElementById('rt-desc-list').innerHTML = ''; addDescRow(); }
+function collectDescFields(){
+  var out = [], rows = document.querySelectorAll('#rt-desc-list .desc-row');
+  rows.forEach(function(row, i){
+    var l = row.querySelector('.dl').value.trim(), p = row.querySelector('.dp').value.trim();
+    if(i === 0) out.push({ label: l || 'Description', placeholder: p });
+    else if(l || p) out.push({ label: l || 'Description', placeholder: p });
+  });
+  return out.length ? out : [{ label: 'Description', placeholder: '' }];
+}
 function toggleRtManual(){
   document.getElementById('rt-name-manual-wrap').classList.toggle('hidden', document.getElementById('rt-name-mode').value !== 'manual');
   document.getElementById('rt-pass-manual-wrap').classList.toggle('hidden', document.getElementById('rt-pass-mode').value !== 'manual');
@@ -623,8 +654,8 @@ function createRepeatTask(){
   const reward = rewardUSD * USD_RATE;
   const desc = document.getElementById('rt-desc').value.trim();
   const link = document.getElementById('rt-link').value.trim();
-  const descLabel = document.getElementById('rt-desc-label').value.trim() || 'Description';
-  const descPlaceholder = document.getElementById('rt-desc-ph').value.trim();
+  const descFields = collectDescFields();
+  const descLabel = descFields[0].label, descPlaceholder = descFields[0].placeholder;
   const nameLabel = document.getElementById('rt-name-label').value;           // 'name' | 'username'
   const nameMode = document.getElementById('rt-name-mode').value;             // 'auto' | 'manual'
   const nameValue = nameMode === 'manual' ? document.getElementById('rt-name-value').value.trim() : '';
@@ -635,10 +666,11 @@ function createRepeatTask(){
   if(passwordMode === 'manual' && !passwordValue){ alert('Please type the manual password.'); return; }
 
   db.ref('repeatTasks').push({
-    title, reward, description: desc, link, descLabel, descPlaceholder, nameLabel, nameMode, nameValue, passwordMode, passwordValue,
+    title, reward, description: desc, link, descFields, descLabel, descPlaceholder, nameLabel, nameMode, nameValue, passwordMode, passwordValue,
     status: 'active', createdAt: Date.now()
   }).then(() => {
-    ['rt-title','rt-reward','rt-desc','rt-link','rt-name-value','rt-pass-value','rt-desc-label','rt-desc-ph'].forEach(id => document.getElementById(id).value='');
+    ['rt-title','rt-reward','rt-desc','rt-link','rt-name-value','rt-pass-value'].forEach(id => document.getElementById(id).value='');
+    resetDescRows();
     document.getElementById('rt-name-mode').value = 'auto';
     document.getElementById('rt-pass-mode').value = 'auto';
     toggleRtManual();
@@ -660,7 +692,7 @@ function renderRepeatTasksAdmin(){
           <p style="font-size:12px; color:var(--text-dim); margin-top:6px;">Reward: <b style="color:var(--teal)">${moneyUSD(t.reward)}</b> (${money(t.reward)})</p>
           <p style="font-size:12px; color:var(--text-dim); margin-top:4px;">
             ${t.nameLabel==='username'?'Username':'Name'}: ${t.nameMode==='manual' ? 'manual — <b>'+(t.nameValue||'')+'</b>' : 'auto-generated'} ·
-            Password: ${t.passwordMode==='manual' ? 'manual — <b>'+(t.passwordValue||'')+'</b>' : 'auto-generated'} · + UID + ${esc(t.descLabel||'Description')}
+            Password: ${t.passwordMode==='manual' ? 'manual — <b>'+(t.passwordValue||'')+'</b>' : 'auto-generated'} · + UID + ${esc((t.descFields && t.descFields.length ? t.descFields.map(function(f){ return f.label; }).join(', ') : (t.descLabel||'Description')))}
           </p>
           ${t.link ? `<p style="font-size:12px; margin-top:4px;"><a href="${t.link}" target="_blank" class="proof-link">${t.link}</a></p>` : ''}
         </div>
@@ -691,7 +723,7 @@ function renderSubmissions(subs){
            <div class="rp-row"><span class="rp-label">Name:</span> ${s.revealedName||''}</div>
            <div class="rp-row"><span class="rp-label">Password:</span> ${s.revealedPassword||''}</div>
            <div class="rp-row"><span class="rp-label">UID:</span> ${s.proofUID||'—'}</div>
-           ${s.proofDescription ? `<div class="rp-row"><span class="rp-label">Note:</span> ${s.proofDescription}</div>` : ''}
+           ${Array.isArray(s.proofDescriptions) && s.proofDescriptions.length ? s.proofDescriptions.map(function(d){ return `<div class="rp-row"><span class="rp-label">${esc(d.label)}:</span> ${esc(d.value)}</div>`; }).join('') : (s.proofDescription ? `<div class="rp-row"><span class="rp-label">Note:</span> ${esc(s.proofDescription)}</div>` : '')}
          </div>`
       : (s.proof
           ? (s.proof.startsWith('http') ? `<a class="proof-link" href="${s.proof}" target="_blank">${s.proof}</a>` : s.proof)
@@ -1154,10 +1186,13 @@ function addMethod(){
   const max = parseFloat(document.getElementById('mth-max').value);
   const feePercent = parseFloat(document.getElementById('mth-fee-percent').value) || 0;
   const feeFixed = parseFloat(document.getElementById('mth-fee-fixed').value) || 0;
+  const color = document.getElementById('mth-color').value.trim();
+  const icon = document.getElementById('mth-icon').value.trim();
+  const emoji = document.getElementById('mth-emoji').value.trim();
   if(!key || !name || !rate || !min || !max){ alert('Please fill in key, name, rate, min, and max.'); return; }
   if(min >= max){ alert('Min must be less than max.'); return; }
-  db.ref('settings/withdrawMethods/' + key).set({ name, symbol, rate, min, max, feePercent, feeFixed, enabled: true }).then(() => {
-    ['mth-key','mth-name','mth-symbol','mth-rate','mth-min','mth-max','mth-fee-percent','mth-fee-fixed'].forEach(id => document.getElementById(id).value='');
+  db.ref('settings/withdrawMethods/' + key).set({ name, symbol, rate, min, max, feePercent, feeFixed, color, icon, emoji, enabled: true }).then(() => {
+    ['mth-key','mth-name','mth-symbol','mth-rate','mth-min','mth-max','mth-fee-percent','mth-fee-fixed','mth-color','mth-icon','mth-emoji'].forEach(id => document.getElementById(id).value='');
   });
 }
 function toggleMethod(key, enabled){ db.ref('settings/withdrawMethods/' + key + '/enabled').set(enabled); }
@@ -1205,6 +1240,7 @@ function saveSupportLinks(){
     setTimeout(() => msg.style.display='none', 2500);
   });
 }
+document.addEventListener('DOMContentLoaded', function(){ resetDescRows(); });
 </script>
 </body>
 </html>
