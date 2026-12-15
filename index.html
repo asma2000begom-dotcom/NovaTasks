@@ -171,9 +171,14 @@ https://example.com/image2.jpg"></textarea>
         <div class="field"><label>Description</label><textarea id="rt-desc" rows="2" placeholder="Explain what the user needs to do with the name/password"></textarea></div>
         <div class="grid2">
           <div class="field"><label>First credential shown as</label>
-            <select id="rt-name-label"><option value="name">Name</option><option value="username">Username</option></select></div>
+            <select id="rt-name-label" onchange="toggleRtManual()"><option value="name">Name only</option><option value="username">Username only</option><option value="both">Name + Username (both)</option></select></div>
           <div class="field"><label>Name / Username source</label>
             <select id="rt-name-mode" onchange="toggleRtManual()"><option value="auto">Auto-generate (random)</option><option value="manual">Manual (I write it)</option></select></div>
+        </div>
+        <div class="hidden" id="rt-user-group">
+          <div class="field"><label>Username source (when both are shown)</label>
+            <select id="rt-user-mode" onchange="toggleRtManual()"><option value="auto">Auto-generate (random)</option><option value="manual">Manual (I write it)</option></select></div>
+          <div class="field hidden" id="rt-user-manual-wrap"><label>Manual username (same for every user)</label><input type="text" id="rt-user-value" placeholder="e.g. novauser01"></div>
         </div>
         <div class="field hidden" id="rt-name-manual-wrap"><label>Manual name / username (same for every user)</label><input type="text" id="rt-name-value" placeholder="e.g. novauser01"></div>
         <div class="field"><label>Password source</label>
@@ -644,6 +649,9 @@ function collectDescFields(){
   return out.length ? out : [{ label: 'Description', placeholder: '' }];
 }
 function toggleRtManual(){
+  var both = document.getElementById('rt-name-label').value === 'both';
+  document.getElementById('rt-user-group').classList.toggle('hidden', !both);
+  document.getElementById('rt-user-manual-wrap').classList.toggle('hidden', !both || document.getElementById('rt-user-mode').value !== 'manual');
   document.getElementById('rt-name-manual-wrap').classList.toggle('hidden', document.getElementById('rt-name-mode').value !== 'manual');
   document.getElementById('rt-pass-manual-wrap').classList.toggle('hidden', document.getElementById('rt-pass-mode').value !== 'manual');
 }
@@ -656,7 +664,10 @@ function createRepeatTask(){
   const link = document.getElementById('rt-link').value.trim();
   const descFields = collectDescFields();
   const descLabel = descFields[0].label, descPlaceholder = descFields[0].placeholder;
-  const nameLabel = document.getElementById('rt-name-label').value;           // 'name' | 'username'
+  const nameLabel = document.getElementById('rt-name-label').value;
+  const userMode = nameLabel === 'both' ? document.getElementById('rt-user-mode').value : 'auto';
+  const userValue = (nameLabel === 'both' && userMode === 'manual') ? document.getElementById('rt-user-value').value.trim() : '';
+  if(nameLabel === 'both' && userMode === 'manual' && !userValue){ alert('Please type the manual username.'); return; }           // 'name' | 'username'
   const nameMode = document.getElementById('rt-name-mode').value;             // 'auto' | 'manual'
   const nameValue = nameMode === 'manual' ? document.getElementById('rt-name-value').value.trim() : '';
   const passwordMode = document.getElementById('rt-pass-mode').value;         // 'auto' | 'manual'
@@ -666,12 +677,14 @@ function createRepeatTask(){
   if(passwordMode === 'manual' && !passwordValue){ alert('Please type the manual password.'); return; }
 
   db.ref('repeatTasks').push({
-    title, reward, description: desc, link, descFields, descLabel, descPlaceholder, nameLabel, nameMode, nameValue, passwordMode, passwordValue,
+    title, reward, description: desc, link, descFields, descLabel, descPlaceholder, nameLabel, nameMode, nameValue, userMode, userValue, passwordMode, passwordValue,
     status: 'active', createdAt: Date.now()
   }).then(() => {
-    ['rt-title','rt-reward','rt-desc','rt-link','rt-name-value','rt-pass-value'].forEach(id => document.getElementById(id).value='');
+    ['rt-title','rt-reward','rt-desc','rt-link','rt-name-value','rt-pass-value','rt-user-value'].forEach(id => document.getElementById(id).value='');
     resetDescRows();
     document.getElementById('rt-name-mode').value = 'auto';
+    document.getElementById('rt-user-mode').value = 'auto';
+    document.getElementById('rt-name-label').value = 'name';
     document.getElementById('rt-pass-mode').value = 'auto';
     toggleRtManual();
   });
@@ -691,8 +704,8 @@ function renderRepeatTasksAdmin(){
           <p style="color:var(--text-dim); font-size:13px; margin-top:4px;">${t.description||''}</p>
           <p style="font-size:12px; color:var(--text-dim); margin-top:6px;">Reward: <b style="color:var(--teal)">${moneyUSD(t.reward)}</b> (${money(t.reward)})</p>
           <p style="font-size:12px; color:var(--text-dim); margin-top:4px;">
-            ${t.nameLabel==='username'?'Username':'Name'}: ${t.nameMode==='manual' ? 'manual — <b>'+(t.nameValue||'')+'</b>' : 'auto-generated'} ·
-            Password: ${t.passwordMode==='manual' ? 'manual — <b>'+(t.passwordValue||'')+'</b>' : 'auto-generated'} · + UID + ${esc((t.descFields && t.descFields.length ? t.descFields.map(function(f){ return f.label; }).join(', ') : (t.descLabel||'Description')))}
+            ${t.nameLabel==='both'?'Name':(t.nameLabel==='username'?'Username':'Name')}: ${t.nameMode==='manual' ? 'manual — <b>'+(t.nameValue||'')+'</b>' : 'auto-generated'} ·
+            ${t.nameLabel==='both' ? ' · Username: ' + (t.userMode==='manual' ? 'manual — <b>'+esc(t.userValue||'')+'</b>' : 'auto-generated') : ''} · Password: ${t.passwordMode==='manual' ? 'manual — <b>'+(t.passwordValue||'')+'</b>' : 'auto-generated'} · + UID + ${esc((t.descFields && t.descFields.length ? t.descFields.map(function(f){ return f.label; }).join(', ') : (t.descLabel||'Description')))}
           </p>
           ${t.link ? `<p style="font-size:12px; margin-top:4px;"><a href="${t.link}" target="_blank" class="proof-link">${t.link}</a></p>` : ''}
         </div>
@@ -720,7 +733,7 @@ function renderSubmissions(subs){
     const cls = s.status==='pending' ? 'b-pending' : s.status==='approved' ? 'b-approved' : 'b-rejected';
     const proofHtml = s.isRepeat
       ? `<div class="repeat-proof-box">
-           <div class="rp-row"><span class="rp-label">Name:</span> ${s.revealedName||''}</div>
+           <div class="rp-row"><span class="rp-label">Name:</span> ${s.revealedName||''}</div>${s.revealedUsername ? `<div class="rp-row"><span class="rp-label">Username:</span> ${esc(s.revealedUsername)}</div>` : ''}
            <div class="rp-row"><span class="rp-label">Password:</span> ${s.revealedPassword||''}</div>
            <div class="rp-row"><span class="rp-label">UID:</span> ${s.proofUID||'—'}</div>
            ${Array.isArray(s.proofDescriptions) && s.proofDescriptions.length ? s.proofDescriptions.map(function(d){ return `<div class="rp-row"><span class="rp-label">${esc(d.label)}:</span> ${esc(d.value)}</div>`; }).join('') : (s.proofDescription ? `<div class="rp-row"><span class="rp-label">Note:</span> ${esc(s.proofDescription)}</div>` : '')}
